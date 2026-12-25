@@ -4,6 +4,12 @@ An intelligent, operator-governed local security testing engine and AI-agent ski
 
 > **Authorization rule:** Only test applications and repositories you own or have explicit written permission to test.
 
+## Where SENTINEL Runs
+
+- **Local machine or coding agent (Antigravity, Claude Code, Cursor, Windsurf, etc.):** Full support.
+- **Browser-based cloud IDE (Codespaces, Gitpod, VS Code Web with a terminal):** Works via the integrated terminal (use `backend="none"` if the container blocks `unshare -rn`).
+- **Pure browser chat UI (no terminal / no local MCP):** Not supported directly — SENTINEL runs locally via Python, `mitmproxy`, and your terminal.
+
 ---
 
 ## Step 1 — Install SENTINEL
@@ -67,7 +73,7 @@ Copy [SKILL.md](SKILL.md) into your coding agent's skills directory (or point yo
 ### 3.3 Run an Assessment with Your AI Agent
 Once connected, just ask your AI agent to test your app or repo (for example: *"Use SENTINEL to check http://localhost:3000 and my repo at ./my-app"*). Here is what happens step by step:
 
-1. **Agent initializes the assessment** (`sentinel_initialize_assessment`) and gives you an assessment ID (e.g. `A-1a2b3c4d`) and an approval command.
+1. **Agent initializes the assessment** (`sentinel_initialize_assessment`) and gives you a newly generated Assessment ID (e.g., `A-1a2b3c4d`) along with the exact command to run. You do **not** need to look up or invent this ID.
 2. **You authorize the scope in your terminal:**
    ```bash
    sentinel approve A-1a2b3c4d
