@@ -1,0 +1,32 @@
+"""Engine-authored finding text. Titles never come from targets, repositories or scanners."""
+# id: (title, severity, cwe, owasp, impact, remediation)
+A01, A02, A03, A04, A05, A07 = "A01:2025", "A02:2025", "A03:2025", "A04:2025", "A05:2025", "A07:2025"
+RULES = {
+    "vg-jwt-no-verify": ("JWT read without signature verification", "high", "CWE-347", A07, "Forged tokens may be accepted.", "Verify the signature and pin the allowed algorithms."),
+    "vg-sql-string": ("SQL built from strings", "high", "CWE-89", A05, "Input may change the query.", "Use parameterized queries."),
+    "vg-unsafe-html": ("Unsafe HTML sink", "medium", "CWE-79", A05, "Untrusted input may run as script.", "Render as text, or sanitize with a maintained library."),
+    "vg-eval": ("Dynamic code evaluation", "high", "CWE-95", A05, "Input may run as code.", "Remove eval and parse data explicitly."),
+    "vg-cors-credentials": ("Permissive CORS with credentials", "high", "CWE-942", A02, "Other sites may read authenticated responses.", "List exact allowed origins."),
+    "vg-client-user-id": ("User identity taken from the request", "medium", "CWE-639", A01, "A caller may act as another user.", "Take the user id from the verified session."),
+    "vg-public-secret": ("Secret exposed to the browser bundle", "critical", "CWE-200", A02, "Anyone can read the secret.", "Keep it server side and rotate it."),
+    "vg-debug": ("Debug mode enabled", "medium", "CWE-489", A02, "Internals may be disclosed or code run.", "Disable debug outside development."),
+    "vg-insecure-cookie": ("Cookie set without HttpOnly", "medium", "CWE-1004", A02, "Script can read the cookie.", "Set HttpOnly, Secure and SameSite."),
+    "vg-tls-off": ("TLS certificate verification disabled", "high", "CWE-295", A04, "Traffic can be intercepted.", "Keep verification on."),
+    "vg-rls-missing": ("Table created without row level security", "high", "CWE-862", A01, "Clients may read or write every row.", "Enable RLS and add ownership policies."),
+    "vg-firebase-open": ("Firebase rules open to everyone", "critical", "CWE-862", A01, "Anyone can read or write data.", "Require authentication and check ownership."),
+    "secret": ("Secret committed to the repository", "high", "CWE-798", A07, "Anyone with the code can use it.", "Revoke and rotate it, then load it from a secret store."),
+    "dependency": ("Dependency with a known vulnerability", "medium", "CWE-1395", A03, "Depends on the advisory.", "Upgrade to a fixed version."),
+    "header-missing": ("Security header missing", "low", "CWE-693", A02, "A browser defence is not active.", "Set the header on all responses."),
+    "cookie-flags": ("Cookie flags missing", "medium", "CWE-1004", A02, "The cookie is easier to steal or misuse.", "Set HttpOnly, Secure and SameSite."),
+    "cors-reflect": ("Server accepts any origin with credentials", "high", "CWE-942", A02, "Other sites may read authenticated data.", "List exact allowed origins."),
+    "exposed-env": ("Environment file publicly readable", "critical", "CWE-538", A02, "Credentials are disclosed.", "Stop serving it and rotate every value."),
+    "exposed-git": ("Git metadata publicly readable", "high", "CWE-538", A02, "Source and history may be downloaded.", "Block the .git directory."),
+    "exposed-api-docs": ("API schema or documentation publicly exposed", "low", "CWE-200", A02, "Internal endpoints and data models are enumerated.", "Restrict API docs to authenticated or internal users in production."),
+    "exposed-graphql": ("GraphQL introspection enabled", "medium", "CWE-200", A02, "Full GraphQL schema types and mutations can be enumerated.", "Disable GraphQL introspection in production."),
+    "server-version-leak": ("Server software version disclosed in headers", "info", "CWE-200", A02, "Attackers can target known software versions.", "Suppress or generalize Server and X-Powered-By headers."),
+    "hsts-missing": ("Strict-Transport-Security header missing", "low", "CWE-319", A04, "HTTPS connections may be downgraded.", "Set Strict-Transport-Security on HTTPS responses."),
+    "csp-weak": ("Content-Security-Policy allows unsafe script execution", "medium", "CWE-79", A05, "Inline or eval scripts weaken XSS defence-in-depth.", "Remove 'unsafe-inline', 'unsafe-eval', and wildcard script-src."),
+    "cache-control-missing": ("Sensitive response missing Cache-Control", "low", "CWE-525", A02, "Shared caches may store sensitive content.", "Set Cache-Control: no-store on dynamic or authenticated responses."),
+    "bola": ("Object readable by another user", "high", "CWE-639", A01, "Other users' data is disclosed.", "Filter the lookup by the session's user id."),
+    "missing-auth": ("Private record readable without login", "critical", "CWE-306", A01, "Anyone can read private data.", "Require authentication on the route."),
+}

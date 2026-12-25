@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sentinel-sec"
+version = "0.1.0.dev1"
+description = "Local security testing engine for AI agents (in development)"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2.14,<3", "cryptography>=50,<51", "httpx>=0.28,<1", "rfc8785>=0.1,<1", "PyYAML>=6,<7"]
+
+[project.optional-dependencies]
+test = ["pytest>=9", "jsonschema>=4"]
+live = ["mitmproxy==12.3.2", "playwright==1.63.0"]
+
+[project.scripts]
+sentinel = "sentinel.cli.main:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sentinel"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

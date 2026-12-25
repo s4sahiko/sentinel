@@ -1,0 +1,117 @@
+rules:
+  - id: vg-jwt-no-verify
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: m
+    pattern-either:
+      - pattern: "jwt.decode($T)"
+      - pattern: "jwt.decode($T, $O)"
+
+  - id: vg-jwt-no-verify.py
+    languages: [python]
+    severity: ERROR
+    message: m
+    pattern-either:
+      - pattern: 'jwt.decode(..., options={..., "verify_signature": False, ...}, ...)'
+      - pattern: "jwt.decode(..., verify=False, ...)"
+
+  - id: vg-sql-string
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: m
+    patterns:
+      - pattern-either:
+          - pattern: "$DB.query($Q, ...)"
+          - pattern: "$DB.execute($Q, ...)"
+      - pattern-either:
+          - pattern: "$DB.$F(`...${$X}...`, ...)"
+          - pattern: '$DB.$F("..." + $X, ...)'
+
+  - id: vg-sql-string.py
+    languages: [python]
+    severity: ERROR
+    message: m
+    pattern-either:
+      - pattern: '$C.execute(f"...", ...)'
+      - pattern: '$C.execute("..." % $X, ...)'
+      - pattern: '$C.execute("..." + $X, ...)'
+      - pattern: '$C.execute("...".format(...), ...)'
+
+  - id: vg-unsafe-html
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: m
+    pattern-either:
+      - pattern: "<$E dangerouslySetInnerHTML={...} />"
+      - pattern: "$EL.innerHTML = $X"
+
+  - id: vg-eval
+    languages: [javascript, typescript, python]
+    severity: ERROR
+    message: m
+    patterns:
+      - pattern: "eval($X)"
+      - pattern-not: 'eval("...")'
+
+  - id: vg-cors-credentials
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: m
+    pattern-either:
+      - pattern: "cors({..., origin: true, ..., credentials: true, ...})"
+      - pattern: 'cors({..., origin: "*", ..., credentials: true, ...})'
+
+  - id: vg-cors-credentials.py
+    languages: [python]
+    severity: ERROR
+    message: m
+    pattern: '$A.add_middleware(CORSMiddleware, ..., allow_origins=["*"], ..., allow_credentials=True, ...)'
+
+  - id: vg-client-user-id
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: m
+    pattern-either:
+      - pattern: "req.body.userId"
+      - pattern: "req.query.userId"
+      - pattern: "req.body.user_id"
+
+  - id: vg-public-secret
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: m
+    patterns:
+      - pattern: "process.env.$V"
+      - metavariable-regex:
+          metavariable: $V
+          regex: "^(NEXT_PUBLIC|VITE|REACT_APP)_.*(SECRET|SERVICE_ROLE|PRIVATE)"
+
+  - id: vg-debug
+    languages: [python]
+    severity: WARNING
+    message: m
+    pattern-either:
+      - pattern: "FastAPI(..., debug=True, ...)"
+      - pattern: "$A.run(..., debug=True, ...)"
+
+  - id: vg-insecure-cookie
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: m
+    patterns:
+      - pattern-either:
+          - pattern: "res.cookie($N, $V)"
+          - pattern: "res.cookie($N, $V, {...})"
+      - pattern-not: "res.cookie($N, $V, {..., httpOnly: true, ...})"
+
+  - id: vg-tls-off
+    languages: [python]
+    severity: ERROR
+    message: m
+    pattern: "$R.$M(..., verify=False, ...)"
+
+  - id: vg-tls-off.js
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: m
+    pattern: "{..., rejectUnauthorized: false, ...}"
